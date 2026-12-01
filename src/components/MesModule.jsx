@@ -40,9 +40,8 @@ export default function MesModule({
   } = datos?.globales || {};
 
   const canalesActivos = datos?.canales || [];
-  const diasTotalesMes = mes?.dias || 30;
+  const diasTotalesMes = mes?.dias || 31;
 
-  // Suma directa de litros de los canales
   const sumaLitrosCanales = canalesActivos.reduce((acc, c) => acc + limpiarNumero(c.litros), 0);
 
   const totalLitrosFinal = (datos?.globales?.totalLitros && limpiarNumero(datos.globales.totalLitros) > 0)
@@ -103,8 +102,8 @@ export default function MesModule({
         </div>
       </section>
 
-      {/* ⚡ CENTRO DE OPERACIONES CYBER MONDAY (Activo durante Noviembre con Top 5 en vivo) */}
-      {esActivo && (
+      {/* ⚡ CENTRO DE OPERACIONES CYBER MONDAY (Solo en histórico de Noviembre) */}
+      {mes?.label?.toLowerCase().includes('noviembre') && (
         <CyberMondayModule 
           datos={datos}
           datosCliengo={datosCliengo}
@@ -113,17 +112,12 @@ export default function MesModule({
         />
       )}
 
-      {/* 🌐 MÓDULO GOOGLE ANALYTICS 4 (En vivo) */}
-      {esActivo && datosAnalytics && (
+      {/* 🌐 MÓDULO GOOGLE ANALYTICS 4 */}
+      {datosAnalytics && (
         <AnalyticsWebModule datosAnalytics={datosAnalytics} />
       )}
 
-      {/* ✉️ MÓDULO EMAIL MARKETING ICOMM (En vivo) */}
-      {esActivo && datosIcomm && (
-        <IcommEmailModule datosIcomm={datosIcomm} />
-      )}
-
-      {/* 📈 GRÁFICO DE EVOLUCIÓN MENSUAL */}
+      {/* 📈 GRÁFICO DE EVOLUCIÓN MENSUAL (Arriba de icomm) */}
       {esActivo && (
         <GraficoEvolucionMensual 
           mesActual={mes}
@@ -131,6 +125,11 @@ export default function MesModule({
           proyeccionFinalMes={proyeccionFinalMes}
           datosPorMes={datosPorMes}
         />
+      )}
+
+      {/* ✉️ MÓDULO EMAIL MARKETING ICOMM */}
+      {datosIcomm && (
+        <IcommEmailModule datosIcomm={datosIcomm} />
       )}
 
       {/* PROGRESO MENSUAL CONSOLIDADO */}
@@ -319,7 +318,6 @@ export default function MesModule({
                     </div>
                   </div>
 
-                  {/* MÉTRICAS: Margen y Litros */}
                   <div className="grid grid-cols-2 gap-2 mb-4 border-b border-slate-800/60 pb-3.5">
                     <div className="bg-slate-950/50 p-2.5 rounded-xl border border-slate-850">
                       <span className="text-slate-400 block mb-0.5 text-[10px] font-semibold">💰 Margen Bruto</span>
@@ -335,7 +333,6 @@ export default function MesModule({
                     </div>
                   </div>
 
-                  {/* MONTO ACUMULADO, SHARES Y PROYECCIÓN */}
                   <div className="space-y-1.5 bg-slate-950/80 p-3 rounded-xl border border-slate-850">
                     <div className="flex justify-between items-center text-xs sm:text-sm">
                       <span className="text-slate-400 font-semibold">Acumulado Mes:</span>
@@ -352,7 +349,6 @@ export default function MesModule({
                       <span className="font-black text-cyan-300">{shareObjetivo}% de meta</span>
                     </div>
                     
-                    {/* ESTADO DE CUMPLIMIENTO / FALTA FACTURAR */}
                     <div className="flex justify-between items-center text-xs border-t border-slate-800/80 pt-1.5">
                       <span className="text-slate-400 font-medium">
                         {objetivoCumplido ? 'Superó meta por:' : 'Falta facturar:'}
@@ -363,7 +359,6 @@ export default function MesModule({
                       </span>
                     </div>
 
-                    {/* 🚀 BLOQUE DE PROYECCIÓN DE CIERRE POR CANAL */}
                     {esActivo && (
                       <div className={`mt-3 p-2.5 rounded-xl border text-xs ${
                         llegaObjetivoCanal 
@@ -385,7 +380,6 @@ export default function MesModule({
                       </div>
                     )}
                     
-                    {/* VENDEDORES (Gabriela e Iván) */}
                     {esVentaTelefonica && vendedores.length > 0 && (
                       <div className="mt-3 pt-3 border-t border-slate-800/60">
                         <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">
@@ -396,7 +390,7 @@ export default function MesModule({
                           return (
                             <div key={vIdx} className="flex justify-between items-center py-1.5 border-b border-slate-800/30 last:border-0">
                               <div className="flex items-center gap-2">
-                                <span className={`w-2 h-2 rounded-full ${vIdx === 0 ? 'bg-emerald-400' : 'bg-cyan-400'}`}></span>
+                                <span className={`w-2 h-2 rounded-full ${vIdx === 0 ? 'bg-emerald-400' : vIdx === 1 ? 'bg-cyan-400' : 'bg-indigo-400'}`}></span>
                                 <span className="text-xs font-semibold text-slate-200">{v.nombre}</span>
                               </div>
                               <div className="flex items-center gap-3">

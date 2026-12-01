@@ -19,49 +19,18 @@ export default function GraficoEvolucionMensual({
   proyeccionFinalMes = 0,
   datosPorMes = {}
 }) {
-  // Configuración de meses con su paleta de colores individual original
   const mesesOrdenados = [
-    { 
-      clave: 'junio', 
-      label: 'Junio', 
-      corto: 'Jun',
-      colorBarra: 'from-blue-600 to-blue-400' 
-    },
-    { 
-      clave: 'julio', 
-      label: 'Julio', 
-      corto: 'Jul',
-      colorBarra: 'from-cyan-600 to-cyan-400' 
-    },
-    { 
-      clave: 'agosto', 
-      label: 'Agosto', 
-      corto: 'Ago',
-      colorBarra: 'from-purple-600 to-purple-400' 
-    },
-    { 
-      clave: 'septiembre', 
-      label: 'Septiembre', 
-      corto: 'Sep',
-      colorBarra: 'from-sky-600 to-sky-400' 
-    },
-    { 
-      clave: 'octubre', 
-      label: 'Octubre', 
-      corto: 'Oct',
-      colorBarra: 'from-indigo-500 to-violet-400' 
-    },
-    { 
-      clave: 'noviembre', 
-      label: 'Noviembre', 
-      corto: 'Nov',
-      colorBarra: 'from-emerald-600 to-teal-400' 
-    },
+    { clave: 'junio', label: 'Junio', corto: 'Jun', colorBarra: 'from-blue-600 to-blue-400' },
+    { clave: 'julio', label: 'Julio', corto: 'Jul', colorBarra: 'from-cyan-600 to-cyan-400' },
+    { clave: 'agosto', label: 'Agosto', corto: 'Ago', colorBarra: 'from-purple-600 to-purple-400' },
+    { clave: 'septiembre', label: 'Septiembre', corto: 'Sep', colorBarra: 'from-sky-600 to-sky-400' },
+    { clave: 'octubre', label: 'Octubre', corto: 'Oct', colorBarra: 'from-indigo-500 to-violet-400' },
+    { clave: 'noviembre', label: 'Noviembre', corto: 'Nov', colorBarra: 'from-amber-500 to-yellow-400' },
+    { clave: 'diciembre', label: 'Diciembre', corto: 'Dic', colorBarra: 'from-emerald-600 to-teal-400' },
   ];
 
-  // Extraer valores de cada mes
   const datosBarras = mesesOrdenados.map((m) => {
-    const esMesActual = m.clave === 'noviembre';
+    const esMesActual = m.clave === 'diciembre';
     
     let facturado = 0;
     if (esMesActual) {
@@ -85,7 +54,6 @@ export default function GraficoEvolucionMensual({
 
   return (
     <section className="bg-slate-900/90 border border-slate-800 p-4 sm:p-6 rounded-3xl shadow-xl w-full overflow-hidden">
-      {/* HEADER */}
       <div className="flex items-center justify-between mb-4 border-b border-slate-800/80 pb-3">
         <div className="flex items-center gap-2">
           <span className="text-lg">📊</span>
@@ -94,13 +62,12 @@ export default function GraficoEvolucionMensual({
           </h2>
         </div>
         <span className="text-[10px] sm:text-xs font-bold text-slate-400 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">
-          Últimos 6 meses
+          Últimos 7 meses
         </span>
       </div>
 
-      {/* ÁREA DE GRÁFICO */}
       <div className="w-full">
-        <div className="grid grid-cols-6 gap-1.5 sm:gap-3 items-end h-52 sm:h-60 w-full pt-8 pb-2">
+        <div className="grid grid-cols-7 gap-1 sm:gap-2.5 items-end h-52 sm:h-60 w-full pt-8 pb-2">
           {datosBarras.map((m) => {
             const porcentajeAltura = Math.min(Math.max((m.facturado / maxFacturado) * 100, 4), 100);
             const porcentajeAlturaProy = m.esMesActual
@@ -109,16 +76,14 @@ export default function GraficoEvolucionMensual({
 
             return (
               <div key={m.clave} className="flex flex-col items-center h-full justify-end relative group">
-                
-                {/* ETIQUETA FLOTANTE CON EL MONTO FACTURADO */}
                 <div className="mb-1.5 text-center flex flex-col items-center">
                   {m.esMesActual && m.proyeccion > 0 && (
-                    <span className="text-[9px] sm:text-[11px] font-semibold text-emerald-400 whitespace-nowrap leading-tight">
+                    <span className="text-[8px] sm:text-[10px] font-semibold text-emerald-400 whitespace-nowrap leading-tight">
                       Proy. {formatearMontoCorto(m.proyeccion)}
                     </span>
                   )}
                   <span
-                    className={`text-[10px] sm:text-xs font-black whitespace-nowrap leading-tight ${
+                    className={`text-[9px] sm:text-xs font-black whitespace-nowrap leading-tight ${
                       m.esMesActual ? 'text-emerald-300' : 'text-slate-100'
                     }`}
                   >
@@ -126,10 +91,7 @@ export default function GraficoEvolucionMensual({
                   </span>
                 </div>
 
-                {/* CONTENEDOR DE LA BARRA */}
-                <div className="w-full max-w-[42px] sm:max-w-[48px] h-full flex items-end justify-center relative">
-                  
-                  {/* BARRA DE PROYECCIÓN DE FONDO (SÓLO NOVIEMBRE) */}
+                <div className="w-full max-w-[38px] sm:max-w-[46px] h-full flex items-end justify-center relative">
                   {m.esMesActual && (
                     <div
                       className="absolute bottom-0 w-full rounded-t-lg bg-emerald-500/15 border-t-2 border-dashed border-emerald-400/60 transition-all duration-1000 pointer-events-none"
@@ -137,7 +99,6 @@ export default function GraficoEvolucionMensual({
                     ></div>
                   )}
 
-                  {/* BARRA CON SU COLOR INDIVIDUAL */}
                   <div
                     className={`w-full rounded-t-lg transition-all duration-1000 bg-gradient-to-t ${m.colorBarra} ${
                       m.esMesActual ? 'shadow-[0_0_15px_rgba(16,185,129,0.35)]' : 'hover:brightness-110'
@@ -146,12 +107,11 @@ export default function GraficoEvolucionMensual({
                   ></div>
                 </div>
 
-                {/* ETIQUETA DEL MES RESPONSIVE */}
                 <span
                   className={`mt-2 font-bold tracking-tight text-center leading-none ${
                     m.esMesActual
-                      ? 'text-emerald-300 font-extrabold text-[11px] sm:text-xs'
-                      : 'text-slate-300 text-[10px] sm:text-xs'
+                      ? 'text-emerald-300 font-extrabold text-[10px] sm:text-xs'
+                      : 'text-slate-300 text-[9px] sm:text-xs'
                   }`}
                 >
                   <span className="sm:hidden">{m.corto}</span>
@@ -163,7 +123,6 @@ export default function GraficoEvolucionMensual({
         </div>
       </div>
 
-      {/* FOOTER */}
       <div className="flex justify-between items-center text-[10px] sm:text-xs text-slate-500 pt-3 border-t border-slate-800/80 mt-2">
         <span className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded bg-indigo-500 inline-block"></span>
@@ -171,7 +130,7 @@ export default function GraficoEvolucionMensual({
         </span>
         <span className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded bg-emerald-400 inline-block"></span>
-          <span>Noviembre en curso</span>
+          <span>Diciembre en curso</span>
         </span>
       </div>
     </section>

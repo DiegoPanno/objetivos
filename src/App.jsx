@@ -4,7 +4,7 @@ import { URLS, MESES_DISPONIBLES } from './data/urls';
 import MesModule from './components/MesModule';
 
 export default function App() {
-  const [mesSeleccionado, setMesSeleccionado] = useState('noviembre');
+  const [mesSeleccionado, setMesSeleccionado] = useState('diciembre');
   const [datosPorMes, setDatosPorMes] = useState({});
   const [cargando, setCargando] = useState(true);
   const [sincronizando, setSincronizando] = useState(false);

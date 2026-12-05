@@ -17,9 +17,11 @@ export default function IcommEmailModule({ datosIcomm }) {
     return 0;
   });
 
-  // Detección dinámica de oportunidades según los números reales del mes
-  const alertaRebote = totales.tasaRebote > 10;
-  const alertaClics = totales.ctr < 1.0 || totales.ctor < 5.0;
+  // Evaluación dinámica según los indicadores reales del período
+  const reboteCritico = totales.tasaRebote > 10;
+  const reboteModerado = totales.tasaRebote > 3 && totales.tasaRebote <= 10;
+  const aperturaAlta = totales.openRate >= 18;
+  const clicsBajos = totales.ctr < 1.0 || totales.ctor < 4.5;
 
   return (
     <section className="bg-slate-900 border border-slate-800 p-5 sm:p-6 rounded-3xl shadow-xl space-y-5">
@@ -51,7 +53,7 @@ export default function IcommEmailModule({ datosIcomm }) {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>
             </span>
-            <span>💡 Sugerencia </span>
+            <span>💡 Sugerencia</span>
             <span className="text-[10px] ml-0.5">{mostrarRecomendacion ? '▲' : '▼'}</span>
           </button>
 
@@ -85,7 +87,7 @@ export default function IcommEmailModule({ datosIcomm }) {
         </div>
       </div>
 
-      {/* PANEL DESPLEGABLE DE RECOMENDACIÓN ESTRATÉGICA */}
+      {/* PANEL DESPLEGABLE DE RECOMENDACIÓN ESTRATÉGICA DINÁMICA */}
       {mostrarRecomendacion && (
         <div className="bg-gradient-to-br from-amber-500/10 via-slate-950 to-indigo-950/30 border border-amber-500/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-inner">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-amber-500/20 pb-3">
@@ -93,10 +95,10 @@ export default function IcommEmailModule({ datosIcomm }) {
               <span className="text-lg">🎯</span>
               <div>
                 <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300">
-                  Plan de Acción para Optimizar Conversión en Email
+                  Diagnóstico & Próximos Pasos en Email
                 </h3>
                 <p className="text-[11px] text-slate-400">
-                  Análisis automático sobre {totales.efectives.toLocaleString('es-AR')} envíos efectivos del período
+                  Evaluación automática sobre {totales.efectives.toLocaleString('es-AR')} envíos efectivos ({totales.uViews.toLocaleString('es-AR')} aperturas)
                 </p>
               </div>
             </div>
@@ -109,61 +111,73 @@ export default function IcommEmailModule({ datosIcomm }) {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 text-xs">
-            {/* INSIGHT 1: CTR / CTOR */}
+            {/* TARJETA 1: CONVERSIÓN DE CLIC (CTR / CTOR) */}
             <div className="bg-slate-950/80 border border-slate-800/90 p-3.5 rounded-xl space-y-1.5">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="font-black text-indigo-300 uppercase text-[11px]">
-                  1. Subir CTR ({totales.ctr.toFixed(2)}%) y CTOR ({totales.ctor.toFixed(2)}%)
+                  1. Convertir Apertura en Clic
                 </span>
-                {alertaClics && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">
-                    Oportunidad
-                  </span>
-                )}
+                <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold shrink-0 ${
+                  clicsBajos ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'
+                }`}>
+                  {clicsBajos ? `CTOR ${totales.ctor.toFixed(1)}%` : 'Buen ritmo'}
+                </span>
               </div>
               <p className="text-slate-300 leading-relaxed">
-                En pinturería la compra es planificada: los asuntos genéricos (<em>"50% OFF y 12 cuotas"</em>) logran buena apertura (+21%), pero pocos clics internos (~2,2%).
+                {aperturaAlta
+                  ? `Tenés una apertura excelente (${totales.openRate.toFixed(1)}%), pero solo ${totales.ctor.toFixed(1)}% hace clic adentro. El asunto atrae, falta empujar el clic por categoría.`
+                  : `Con CTR de ${totales.ctr.toFixed(2)}% y CTOR de ${totales.ctor.toFixed(2)}%, el diseño necesita bloques de producto más directos que los banners genéricos.`}
               </p>
               <p className="text-emerald-300 font-semibold pt-1">
-                ✓ Acción: Incluir bloques con productos gancho concretos (Látex 20L, Membrana, Cetol 4L) con botón directo a ficha.
+                ✓ Acción: Incluir bloques de productos específicos (Piletas, Cetol, Membranas, Látex 20L) con botón de compra hacia la ficha para elegir color y cuotas.
               </p>
             </div>
 
-            {/* INSIGHT 2: REBOTES */}
+            {/* TARJETA 2: SALUD DE BASE / ENTREGABILIDAD */}
             <div className="bg-slate-950/80 border border-slate-800/90 p-3.5 rounded-xl space-y-1.5">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="font-black text-amber-300 uppercase text-[11px]">
-                  2. Limpiar Rebotes ({totales.tasaRebote.toFixed(1)}%)
+                  2. Salud de Base ({totales.tasaEntrega.toFixed(1)}%)
                 </span>
-                {alertaRebote && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">
-                    Crítico
-                  </span>
-                )}
+                <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold shrink-0 ${
+                  reboteCritico
+                    ? 'bg-rose-500/20 text-rose-300'
+                    : reboteModerado
+                    ? 'bg-amber-500/20 text-amber-300'
+                    : 'bg-emerald-500/20 text-emerald-300'
+                }`}>
+                  {reboteCritico ? 'Rebote alto' : reboteModerado ? 'Atención' : 'Óptimo'}
+                </span>
               </div>
               <p className="text-slate-300 leading-relaxed">
-                Los envíos masivos (+25k contactos) disparan el rebote al ~28%, afectando la reputación del dominio frente a Gmail/Hotmail.
+                {reboteCritico
+                  ? `El rebote del ${totales.tasaRebote.toFixed(1)}% (${totales.bounces.toLocaleString('es-AR')} casillas) penaliza la reputación frente a Gmail y Hotmail.`
+                  : reboteModerado
+                  ? `Rebote controlado en ${totales.tasaRebote.toFixed(1)}%. Seguir depurando casillas inactivas mantiene alta la llegada a bandeja principal.`
+                  : `Entregabilidad impecable con apenas ${totales.tasaRebote.toFixed(2)}% de rebote. La segmentación actual protege al 100% la reputación del dominio.`}
               </p>
               <p className="text-emerald-300 font-semibold pt-1">
-                ✓ Acción: Excluir <em>Hard Bounces</em> históricos antes de las campañas de Navidad/Fiestas para subir entregabilidad al +94%.
+                ✓ Acción: {reboteCritico
+                  ? 'Excluir Hard Bounces históricos y superinactivos antes del próximo disparo masivo.'
+                  : 'Mantener activo el filtro de exclusión de superinactivos al ampliar volumen en fechas pico.'}
               </p>
             </div>
 
-            {/* INSIGHT 3: REFUERZO A APERTURADORES */}
+            {/* TARJETA 3: REFUERZO A APERTURADORES */}
             <div className="bg-slate-950/80 border border-slate-800/90 p-3.5 rounded-xl space-y-1.5">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="font-black text-cyan-300 uppercase text-[11px]">
-                  3. Refuerzo a Aperturadores
+                  3. Retargeting Aperturadores
                 </span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">
-                  Efectivo
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold shrink-0">
+                  {totales.uViews.toLocaleString('es-AR')} leads
                 </span>
               </div>
               <p className="text-slate-300 leading-relaxed">
-                Los envíos segmentados a aperturadores alcanzan un <strong>CTOR de hasta 5,53%</strong> y duplican el rendimiento de clic frente a la base fría.
+                Tenés <strong>{totales.uViews.toLocaleString('es-AR')} personas</strong> que ya abrieron tus correos pero aún no concretaron compra directa en la web.
               </p>
               <p className="text-emerald-300 font-semibold pt-1">
-                ✓ Acción: Disparar reenvío a las 48 hs a <code>AperturadoresSinCompra</code> cambiando el gancho (cuotas sin interés o envío express).
+                ✓ Acción: Disparar reenvío a las 48 hs a <code>AperturadoresSinCompra</code> cambiando el ángulo (ej. cuotas sin interés, envío gratis o código web) con URLs limpias + UTM.
               </p>
             </div>
           </div>

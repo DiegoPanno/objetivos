@@ -14,6 +14,7 @@ export default function App() {
   const [datosAnalyticsPorMes, setDatosAnalyticsPorMes] = useState({});
   const [datosIcommPorMes, setDatosIcommPorMes] = useState({});
   const [productosPorMes, setProductosPorMes] = useState({});
+  const [datosClarity, setDatosClarity] = useState(null);
 
   const limpiarNumero = (valor) => {
     if (!valor && valor !== 0) return 0;
@@ -26,6 +27,62 @@ export default function App() {
     
     if (isNaN(numero)) return 0;
     return esNegativo ? -numero : numero;
+  };
+
+  const limpiarDecimal = (valor) => {
+    if (!valor && valor !== 0) return 0;
+    if (typeof valor === 'number') return valor;
+    const limpio = String(valor).replace('%', '').replace(',', '.').trim();
+    const num = parseFloat(limpio);
+    return isNaN(num) ? 0 : num;
+  };
+
+  const parsearLineaCSV = (linea) => {
+    const cols = [];
+    let actual = '';
+    let enComillas = false;
+    for (let i = 0; i < linea.length; i++) {
+      const char = linea[i];
+      if (char === '"') {
+        enComillas = !enComillas;
+      } else if (char === ',' && !enComillas) {
+        cols.push(actual.trim().replace(/^"|"$/g, ''));
+        actual = '';
+      } else {
+        actual += char;
+      }
+    }
+    cols.push(actual.trim().replace(/^"|"$/g, ''));
+    return cols;
+  };
+
+  const procesarClarityDesdeCSV = (csvText) => {
+    if (!csvText) return null;
+    const lineas = csvText.split('\n').map(l => l.replace(/\r/g, '').trim()).filter(Boolean);
+    if (lineas.length < 2) return null;
+
+    const historial = [];
+    lineas.slice(1).forEach(linea => {
+      const cols = parsearLineaCSV(linea);
+      if (cols[0]) {
+        historial.push({
+          fecha: cols[0],
+          sesiones: limpiarNumero(cols[1]),
+          rageClicks: limpiarDecimal(cols[2]),
+          deadClicks: limpiarDecimal(cols[3]),
+          erroresJs: limpiarDecimal(cols[4]),
+          quickBacks: limpiarDecimal(cols[5]),
+          scrollPromedio: limpiarDecimal(cols[6]),
+        });
+      }
+    });
+
+    if (historial.length === 0) return null;
+
+    return {
+      ultimoRegistro: historial[historial.length - 1],
+      historial,
+    };
   };
 
   const normalizarCanalProducto = (canalRaw) => {
@@ -52,21 +109,7 @@ export default function App() {
     const productos = [];
 
     lineas.slice(1).forEach(linea => {
-      const cols = [];
-      let actual = '';
-      let enComillas = false;
-      for (let i = 0; i < linea.length; i++) {
-        const char = linea[i];
-        if (char === '"') {
-          enComillas = !enComillas;
-        } else if (char === ',' && !enComillas) {
-          cols.push(actual.trim().replace(/^"|"$/g, ''));
-          actual = '';
-        } else {
-          actual += char;
-        }
-      }
-      cols.push(actual.trim().replace(/^"|"$/g, ''));
+      const cols = parsearLineaCSV(linea);
 
       const canalRaw = cols[idxCanal !== -1 ? idxCanal : 0] || '';
       const codigo = cols[idxCodigo !== -1 ? idxCodigo : 1] || '';
@@ -137,21 +180,7 @@ export default function App() {
     const etapasPosibles = ['Respondidos', 'Otros', 'Nuevo', 'Presupuesto', 'En progreso', 'Venta', 'Ventas web', 'Con venta', 'Reclamos'];
 
     lineas.forEach((linea) => {
-      const cols = [];
-      let actual = '';
-      let enComillas = false;
-      for (let i = 0; i < linea.length; i++) {
-        const c = linea[i];
-        if (c === '"') {
-          enComillas = !enComillas;
-        } else if (c === ',' && !enComillas) {
-          cols.push(actual.trim().replace(/^"|"$/g, ''));
-          actual = '';
-        } else {
-          actual += c;
-        }
-      }
-      cols.push(actual.trim().replace(/^"|"$/g, ''));
+      const cols = parsearLineaCSV(linea);
 
       const textoFila = cols.join(' ').toLowerCase();
       if (textoFila.includes('cotizado') || textoFila.includes('presupuestado') || textoFila.includes('cartera') || textoFila.includes('pipeline')) {
@@ -309,25 +338,6 @@ export default function App() {
     const lineas = csvText.split('\n').map(l => l.replace(/\r/g, '').trim()).filter(Boolean);
     if (lineas.length < 2) return null;
 
-    const parsearLineaCSV = (linea) => {
-      const cols = [];
-      let actual = '';
-      let enComillas = false;
-      for (let i = 0; i < linea.length; i++) {
-        const char = linea[i];
-        if (char === '"') {
-          enComillas = !enComillas;
-        } else if (char === ',' && !enComillas) {
-          cols.push(actual.trim().replace(/^"|"$/g, ''));
-          actual = '';
-        } else {
-          actual += char;
-        }
-      }
-      cols.push(actual.trim().replace(/^"|"$/g, ''));
-      return cols;
-    };
-
     const cabeceras = parsearLineaCSV(lineas[0]).map(c => c.toLowerCase());
     const idxStart = cabeceras.indexOf('start');
     const idxConfig = cabeceras.indexOf('configuration');
@@ -398,111 +408,6 @@ export default function App() {
       }
     };
   };
-
-  const cargarTodosLosMeses = () => {
-    setSincronizando(true);
-    
-    const funnels = MESES_DISPONIBLES.map(m => `funnel_${m}`).filter(f => URLS[f]);
-    const rankings = MESES_DISPONIBLES.map(m => `ranking_${m}`).filter(r => URLS[r]);
-    const analyticsKeys = MESES_DISPONIBLES.map(m => `analytics_${m}`).filter(a => URLS[a]);
-    const icommKeys = MESES_DISPONIBLES.map(m => `icomm_${m}`).filter(i => URLS[i]);
-    const mesesACargar = [...MESES_DISPONIBLES, ...funnels, ...rankings, ...analyticsKeys, ...icommKeys];
-    
-    const promesas = mesesACargar.map(clave => {
-      const urlBase = URLS[clave]?.url;
-      if (!urlBase) return Promise.resolve({ clave, error: new Error(`URL no encontrada para ${clave}`) });
-      
-      const urlConBuster = `${urlBase}&_t=${new Date().getTime()}`;
-
-      return fetch(urlConBuster, {
-        cache: 'no-store',
-        headers: {
-          'Pragma': 'no-cache',
-          'Cache-Control': 'no-cache'
-        }
-      })
-        .then(res => {
-          if (!res.ok) throw new Error(`Error cargando ${clave}`);
-          return res.text();
-        })
-        .then(csvText => ({ clave, csv: csvText }))
-        .catch(err => ({ clave, error: err }));
-    });
-
-    Promise.all(promesas)
-      .then(resultados => {
-        const nuevosDatos = {};
-        const nuevosCliengo = {};
-        const nuevosProductos = {};
-        const nuevosAnalytics = {};
-        const nuevosIcomm = {};
-        let huboError = false;
-
-        resultados.forEach(({ clave, csv, error }) => {
-          if (error) {
-            console.error(`Error en ${clave}:`, error);
-            huboError = true;
-            return;
-          }
-          
-          if (clave.startsWith('funnel_')) {
-            const nombreMes = clave.replace('funnel_', '');
-            nuevosCliengo[nombreMes] = procesarCliengoDesdeCSV(csv);
-            return;
-          }
-
-          if (clave.startsWith('ranking_')) {
-            const nombreMes = clave.replace('ranking_', '');
-            nuevosProductos[nombreMes] = procesarRankingDesdeCSV(csv);
-            return;
-          }
-
-          if (clave.startsWith('analytics_')) {
-            const nombreMes = clave.replace('analytics_', '');
-            nuevosAnalytics[nombreMes] = procesarAnalyticsDesdeCSV(csv);
-            return;
-          }
-
-          if (clave.startsWith('icomm_')) {
-            const nombreMes = clave.replace('icomm_', '');
-            nuevosIcomm[nombreMes] = procesarIcommDesdeCSV(csv);
-            return;
-          }
-          
-          const diasDelMes = URLS[clave]?.dias || 30;
-          nuevosDatos[clave] = procesarMes(csv, diasDelMes);
-        });
-
-        setDatosCliengoPorMes(nuevosCliengo);
-        setDatosAnalyticsPorMes(nuevosAnalytics);
-        setDatosIcommPorMes(nuevosIcomm);
-        setDatosPorMes(nuevosDatos);
-        setProductosPorMes(nuevosProductos);
-
-        if (huboError) {
-          setError('Algunos datos no pudieron cargarse correctamente');
-        } else {
-          setError(null);
-        }
-
-        setCargando(false);
-        setSincronizando(false);
-        
-        const ahora = new Date();
-        const horaFormateada = ahora.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        setUltimaActualizacion(`${ahora.toLocaleDateString('es-AR')} a las ${horaFormateada}`);
-      })
-      .catch(err => {
-        console.error(err);
-        setError('Error de comunicación al sincronizar con Google Sheets.');
-        setCargando(false);
-        setSincronizando(false);
-      });
-  };
-
-  useEffect(() => {
-    cargarTodosLosMeses();
-  }, []);
 
   const procesarMes = (csvText, diasDelMes) => {
     const lineas = csvText.split("\n").map(l => l.trim()).filter(Boolean);
@@ -644,6 +549,117 @@ export default function App() {
     };
   };
 
+  const cargarTodosLosMeses = () => {
+    setSincronizando(true);
+    
+    const funnels = MESES_DISPONIBLES.map(m => `funnel_${m}`).filter(f => URLS[f]);
+    const rankings = MESES_DISPONIBLES.map(m => `ranking_${m}`).filter(r => URLS[r]);
+    const analyticsKeys = MESES_DISPONIBLES.map(m => `analytics_${m}`).filter(a => URLS[a]);
+    const icommKeys = MESES_DISPONIBLES.map(m => `icomm_${m}`).filter(i => URLS[i]);
+    const clarityKeys = (URLS.clarity_diario?.url && URLS.clarity_diario.url.startsWith('http')) ? ['clarity_diario'] : [];
+    const mesesACargar = [...MESES_DISPONIBLES, ...funnels, ...rankings, ...analyticsKeys, ...icommKeys, ...clarityKeys];
+    
+    const promesas = mesesACargar.map(clave => {
+      const urlBase = URLS[clave]?.url;
+      if (!urlBase) return Promise.resolve({ clave, error: new Error(`URL no encontrada para ${clave}`) });
+      
+      const urlConBuster = `${urlBase}&_t=${new Date().getTime()}`;
+
+      return fetch(urlConBuster, { cache: 'no-store' })
+        .then(res => {
+          if (!res.ok) throw new Error(`HTTP ${res.status} en ${clave}`);
+          return res.text();
+        })
+        .then(csvText => ({ clave, csv: csvText }))
+        .catch(err => ({ clave, error: err }));
+    });
+
+    Promise.all(promesas)
+      .then(resultados => {
+        const nuevosDatos = {};
+        const nuevosCliengo = {};
+        const nuevosProductos = {};
+        const nuevosAnalytics = {};
+        const nuevosIcomm = {};
+        let nuevoClarity = null;
+        let huboError = false;
+
+        resultados.forEach(({ clave, csv, error: errItem }) => {
+          if (errItem) {
+            console.warn(`Aviso en ${clave}:`, errItem.message);
+            huboError = true;
+            return;
+          }
+
+          try {
+            if (clave === 'clarity_diario') {
+              nuevoClarity = procesarClarityDesdeCSV(csv);
+              return;
+            }
+            
+            if (clave.startsWith('funnel_')) {
+              const nombreMes = clave.replace('funnel_', '');
+              nuevosCliengo[nombreMes] = procesarCliengoDesdeCSV(csv);
+              return;
+            }
+
+            if (clave.startsWith('ranking_')) {
+              const nombreMes = clave.replace('ranking_', '');
+              nuevosProductos[nombreMes] = procesarRankingDesdeCSV(csv);
+              return;
+            }
+
+            if (clave.startsWith('analytics_')) {
+              const nombreMes = clave.replace('analytics_', '');
+              nuevosAnalytics[nombreMes] = procesarAnalyticsDesdeCSV(csv);
+              return;
+            }
+
+            if (clave.startsWith('icomm_')) {
+              const nombreMes = clave.replace('icomm_', '');
+              nuevosIcomm[nombreMes] = procesarIcommDesdeCSV(csv);
+              return;
+            }
+            
+            const diasDelMes = URLS[clave]?.dias || 30;
+            nuevosDatos[clave] = procesarMes(csv, diasDelMes);
+          } catch (parseErr) {
+            console.error(`Error procesando ${clave}:`, parseErr);
+            huboError = true;
+          }
+        });
+
+        setDatosClarity(nuevoClarity);
+        setDatosCliengoPorMes(nuevosCliengo);
+        setDatosAnalyticsPorMes(nuevosAnalytics);
+        setDatosIcommPorMes(nuevosIcomm);
+        setDatosPorMes(nuevosDatos);
+        setProductosPorMes(nuevosProductos);
+
+        if (huboError) {
+          setError('Algunos datos no pudieron cargarse correctamente');
+        } else {
+          setError(null);
+        }
+        
+        const ahora = new Date();
+        const horaFormateada = ahora.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        setUltimaActualizacion(`${ahora.toLocaleDateString('es-AR')} a las ${horaFormateada}`);
+      })
+      .catch(err => {
+        console.error('Error general:', err);
+        setError('Error de comunicación al sincronizar con Google Sheets.');
+      })
+      .finally(() => {
+        setCargando(false);
+        setSincronizando(false);
+      });
+  };
+
+  useEffect(() => {
+    cargarTodosLosMeses();
+  }, []);
+
   if (cargando) {
     return (
       <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-slate-400 font-sans gap-4">
@@ -721,6 +737,7 @@ export default function App() {
           datosCliengo={datosCliengoPorMes[mesSeleccionado] || null}
           datosAnalytics={analyticsActuales}
           datosIcomm={icommActuales}
+          datosClarity={datosClarity}
           datosPorMes={datosPorMes}
           productosSemana={productosActuales}
         />

@@ -6,6 +6,7 @@ import ModalProductos from './ModalProductos';
 import CyberMondayModule from './CyberMondayModule';
 import AnalyticsWebModule from './AnalyticsWebModule';
 import IcommEmailModule from './IcommEmailModule';
+import ClarityWebModule from './ClarityWebModule';
 
 const limpiarNumero = (valor) => {
   if (!valor && valor !== 0) return 0;
@@ -26,6 +27,7 @@ export default function MesModule({
   datosCliengo,
   datosAnalytics,
   datosIcomm,
+  datosClarity,
   datosPorMes = {},
   productosSemana = []
 }) {
@@ -115,6 +117,11 @@ export default function MesModule({
       {/* 🌐 MÓDULO GOOGLE ANALYTICS 4 */}
       {datosAnalytics && (
         <AnalyticsWebModule datosAnalytics={datosAnalytics} />
+      )}
+
+      {/* 🩺 MÓDULO SALUD UX MICROSOFT CLARITY (Solo en mes activo) */}
+      {esActivo && datosClarity && (
+        <ClarityWebModule datosClarity={datosClarity} />
       )}
 
       {/* 📈 GRÁFICO DE EVOLUCIÓN MENSUAL (Arriba de icomm) */}

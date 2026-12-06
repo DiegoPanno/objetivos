@@ -1,5 +1,12 @@
 // src/data/urls.js
 export const URLS = {
+  // 🔍 Salud UX diaria (Microsoft Clarity - pestaña Clarity_Diario)
+  clarity_diario: {
+    url: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSsWab9k64Wx8d8ptY_UPXRfYHgGMLCsfsuXiw64lXzML0B8D6e_QV4MI0uv73B-2pdEBowq80mib2W/pub?gid=1136240869&single=true&output=csv",
+    label: "Salud UX Microsoft Clarity",
+    esActivo: true
+  },
+
   // 🔥 Mes en curso (Diciembre 2026 - 31 días)
   diciembre: {
     url: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSsWab9k64Wx8d8ptY_UPXRfYHgGMLCsfsuXiw64lXzML0B8D6e_QV4MI0uv73B-2pdEBowq80mib2W/pub?gid=129829094&single=true&output=csv",

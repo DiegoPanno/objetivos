@@ -125,7 +125,7 @@ export default function IcommEmailModule({ datosIcomm }) {
               </div>
               <p className="text-slate-300 leading-relaxed">
                 {aperturaAlta
-                  ? `Tenés una apertura excelente (${totales.openRate.toFixed(1)}%), pero solo ${totales.ctor.toFixed(1)}% hace clic adentro. El asunto atrae, falta empujar el clic por categoría.`
+                  ? `Tenemos una apertura excelente (${totales.openRate.toFixed(1)}%), pero solo ${totales.ctor.toFixed(1)}% hace clic adentro. El asunto atrae, falta empujar el clic por categoría.`
                   : `Con CTR de ${totales.ctr.toFixed(2)}% y CTOR de ${totales.ctor.toFixed(2)}%, el diseño necesita bloques de producto más directos que los banners genéricos.`}
               </p>
               <p className="text-emerald-300 font-semibold pt-1">
@@ -174,7 +174,7 @@ export default function IcommEmailModule({ datosIcomm }) {
                 </span>
               </div>
               <p className="text-slate-300 leading-relaxed">
-                Tenés <strong>{totales.uViews.toLocaleString('es-AR')} personas</strong> que ya abrieron tus correos pero aún no concretaron compra directa en la web.
+                Tenemos <strong>{totales.uViews.toLocaleString('es-AR')} personas</strong> que ya abrieron tus correos pero aún no concretaron compra directa en la web.
               </p>
               <p className="text-emerald-300 font-semibold pt-1">
                 ✓ Acción: Disparar reenvío a las 48 hs a <code>AperturadoresSinCompra</code> cambiando el ángulo (ej. cuotas sin interés, envío gratis o código web) con URLs limpias + UTM.

@@ -20,7 +20,7 @@ export default function ClarityWebModule({ datosClarity }) {
   } = ultimoRegistro;
 
   // Evaluación rápida de salud UX
-  const hayAlertaCritica = rageClicks > 2 || erroresJs > 85;
+  const hayAlertaCritica = rageClicks > 2 || erroresJs > 92;
   const hayAtencion = rageClicks > 1 || deadClicks > 10 || quickBacks > 30;
 
   const estadoGeneral = hayAlertaCritica
